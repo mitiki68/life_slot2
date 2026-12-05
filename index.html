@@ -553,6 +553,7 @@ return { createFx, RAINBOW, GOLDS };
 
 
 
+
 const $ = id => document.getElementById(id);
 const fx = createFx($("fx"));
 const names = ["知力", "体力", "お金", "酒癖", "性欲"];
@@ -676,9 +677,9 @@ function researchChance() {
 }
 function careerChance() {
   const [k, b, m, d, s] = S.stats;
-  // National exam passers are a selected group; about 6% conditional entry
-  // keeps total assistant-route entries near 5% after the easier earlier gates.
-  return clamp(.06 + (k - 45) * .0008 + (b - 35) * .00025 + (m - 35) * .0003 - (d - 8) * .0002 - (s - 8) * .0002, .025, .12);
+  // The all-seven national pass rule is much stricter than the former 4/7 gate.
+  // Raise the conditional entry rate to keep total research-route entries near 5%.
+  return clamp(.18 + (k - 45) * .0008 + (b - 35) * .00025 + (m - 35) * .0003 - (d - 8) * .0002 - (s - 8) * .0002, .08, .30);
 }
 function promotionChance(stage) {
   const [k, b, m, d, s] = S.stats;
@@ -759,7 +760,10 @@ async function spin() {
   if (busy || !S || S.finished || S.spins >= 15) return;
   busy = true; renderStats(false); Sound.init(); Sound.press(); clearOverlays(); delete $("slotShell").dataset.edge;
   let rushJustStarted = false;
-  if (S.rushTurns === 0 && Math.random() < .105) { S.rushTurns = 3; rushJustStarted = true; Sound.rushIn(); }
+  // Original slot has talent/year dependent rates and a 60% continuation chance (max 4 turns).
+  // Use its average college/career entry-rate scale for this 2-semester career model.
+  const rushChance = S.spins < 12 ? .038 : .055;
+  if (S.rushTurns === 0 && Math.random() < rushChance) { S.rushTurns = 1; rushJustStarted = true; Sound.rushIn(); }
   const rushThisSpin = S.rushTurns > 0;
   let tiers = names.map((_, i) => drawTier(i));
   let bestTier = Math.max(...tiers);
@@ -773,6 +777,7 @@ async function spin() {
   });
   if (freeze) { tiers = names.map(() => 6); gains = S.stats.map(v => Math.min(100 - v, 15)); bestTier = 6; revive = -1; }
   const shown = tiers.slice(); if (revive >= 0) shown[revive] = 0;
+  if (bestTier >= 2) $("slotShell").dataset.edge = bestTier;
   if (rushJustStarted) {
     $("slotShell").classList.add("rush"); $("rushBadge").hidden = false; $("app").dataset.rush = "1"; setMarquee("成長期RUSH突入！ 金と虹の確率が上昇", "rush");
     word("成長期\nRUSH", "金と虹が出やすくなる", 6, true); flash("rainbow"); shake(true); fx.rain(RAINBOW, 120); await wait(1700);
@@ -789,10 +794,9 @@ async function spin() {
     for (let i = 0; i < names.length; i++) stopReel(i, 6, gains[i], true);
     await wait(2400);
   } else {
-    let hint = bestTier >= 6 ? 6 : bestTier === 5 ? (Math.random() < .72 ? 5 : 4) : bestTier === 4 ? 3 : (Math.random() < .13 ? 2 : 0);
+      let hint = bestTier >= 6 ? 6 : bestTier === 5 ? (Math.random() < .72 ? 5 : 4) : bestTier === 4 ? 3 : (Math.random() < .13 ? 2 : 0);
     if (hint) {
       Sound.yokoku(hint);
-      if (hint >= 2) $("slotShell").dataset.edge = hint;
       if (hint === 6) glow("fx-rainbow", 3000);
       const showCut = hint === 6 || (hint === 5 && Math.random() < .72) || (hint === 4 && Math.random() < .42);
       if (showCut) { cutIn(hint); await wait(1050); }
@@ -820,8 +824,12 @@ async function spin() {
   if (bestTier === 6) { Sound.rainbow(); emblemBurst(); }
   else if (bestTier === 5) { Sound.gold(); const c = at($("slotShell")); fx.ring(c.x, c.y, "#ffe394", 270, 15); }
   if (rushThisSpin) {
-    S.rushTurns = Math.max(0, S.rushTurns - 1);
-    if (S.rushTurns === 0) { Sound.rushEnd(); $("slotShell").classList.remove("rush"); setMarquee("成長期RUSH終了", "info"); await wait(500); }
+    if (S.rushTurns < 4 && Math.random() < .6) {
+      S.rushTurns++;
+      setMarquee("成長期RUSH継続！", "rush");
+    } else {
+      S.rushTurns = 0; Sound.rushEnd(); $("slotShell").classList.remove("rush"); setMarquee("成長期RUSH終了", "info"); await wait(500);
+    }
   }
   S.spins++;
   S.gpa3Threshold = rand(72, 98);
@@ -843,7 +851,8 @@ function chanceForSubject(i) {
   const bodyShift = i === 6 ? .0025 * b : .0011 * b;
   const moneyShift = [0, 3, 5].includes(i) ? .0018 * m : .001 * m;
   const labShift = S.lab === "white" ? .025 : 0;
-  return clamp(.60 + .0042 * k + bodyShift + moneyShift + riskShift + subjectOffset[i] + labShift, .15, .97);
+  const nationalPenalty = examRun?.gate === "national" ? -.08 : 0;
+  return clamp(.60 + .0042 * k + bodyShift + moneyShift + riskShift + subjectOffset[i] + labShift + nationalPenalty, .15, .97);
 }
 function effectivePassChance(i) {
   const p = chanceForSubject(i);
@@ -861,7 +870,7 @@ function startGate(gate) {
 function drawExamResult(i) {
   const p = chanceForSubject(i);
   let passed = Math.random() < p, comeback = false;
-  if (!passed && Math.random() < .09) { comeback = true; passed = true; }
+  if (examRun?.gate !== "national" && !passed && Math.random() < .09) { comeback = true; passed = true; }
   const reward = passed ? (comeback ? rand(2, 4) : rand(1, 3)) : 0;
   if (reward) S.stats[0] = clamp(S.stats[0] + reward, 0, 100);
   return { subject: subjects[i], passed, comeback, reward };
@@ -872,7 +881,8 @@ function showExam() {
   $("examGate").textContent = gateLabel(examRun.gate);
   $("examIndex").textContent = `${String(i + 1).padStart(2, "0")} / 07`;
   $("examSubject").textContent = subjects[i];
-  $("examChance").textContent = `${Math.round(effectivePassChance(i) * 100)}%`;
+  const chance = examRun.gate === "national" ? chanceForSubject(i) : effectivePassChance(i);
+  $("examChance").textContent = `${Math.round(chance * 100)}%`;
   $("examOutcome").textContent = "";
   $("examHint").textContent = "能力と運が、今日の結果を決める。";
   $("examAutoStatus").textContent = "採点しています…";
@@ -899,12 +909,13 @@ async function revealExam() {
     pop(rect.left - appRect.left + rect.width / 2, rect.top - appRect.top + rect.height / 2, 5);
   } else {
     card.classList.remove("cracking"); card.classList.add("fail");
-    $("examOutcome").textContent = "不可"; $("examHint").textContent = "次の科目へ判定が続く。";
+    $("examOutcome").textContent = "不可"; $("examHint").textContent = examRun.gate === "national" ? "国家試験はここで終了。" : "次の科目へ判定が続く。";
     Sound.lose();
   }
   examRun.results.push(result);
-  $("examAutoStatus").textContent = "判定を表示しました。自動で次へ進みます…";
-  await wait(comeback ? 900 : 760);
+  $("examAutoStatus").textContent = examRun.gate === "national" && !passed ? "不可が確定。試験終了…" : "判定を表示しました。自動で次へ進みます…";
+  await wait(examRun.gate === "national" && !passed ? 2300 : comeback ? 900 : 760);
+  return result;
 }
 async function runBatchGate() {
   for (let i = 0; i < subjects.length; i++) {
@@ -916,7 +927,13 @@ async function runBatchGate() {
 }
 async function runExamSequence() {
   for (examRun.index = 0; examRun.index < subjects.length; examRun.index++) {
-    showExam(); await wait(400); await revealExam();
+    showExam(); await wait(400);
+    const result = await revealExam();
+    if (!result.passed) {
+      $("examOverlay").hidden = true;
+      endCareer("国家試験で足止め", `${result.subject}で不可。国家試験は1科目でも不可が出た時点で終了。`);
+      return;
+    }
   }
   await closeGate();
 }
@@ -927,11 +944,11 @@ async function closeGate() {
   const isNational = examRun.gate === "national";
   $("summaryKicker").textContent = isNational ? "NATIONAL EXAM" : "SEMESTER GATE";
   $("summaryTitle").textContent = isNational ? "国家試験 結果発表" : "進級試験 結果発表";
-  $("summaryLine").textContent = `${passed} / 7 科目突破${passed >= 4 ? "。次のステージへ進める。" : "。4科目に届かなかった。"}`;
+  $("summaryLine").textContent = `${passed} / 7 科目突破${isNational ? "。国家試験を全科目突破。" : passed >= 4 ? "。次のステージへ進める。" : "。4科目に届かなかった。"}`;
   $("subjectList").innerHTML = examRun.results.map((r, i) => `<li class="${r.passed ? "pass" : "fail"}${isNational ? "" : " batch-pending"}"><span class="subject-name"><span class="mini-seal">${r.passed ? "✣" : "·"}</span>${r.subject}</span><b>${r.passed ? "突破" : "不可"}${r.comeback ? " ✦" : ""}</b></li>`).join("");
   const bonus = examRun.results.reduce((a, r) => a + r.reward, 0);
   $("summaryBonus").textContent = bonus ? `科目ボーナス　知力 +${bonus}` : "今回の科目ボーナスはなし";
-  const canContinue = passed >= 4;
+  const canContinue = isNational ? passed === 7 : passed >= 4;
   $("summaryAutoStatus").textContent = canContinue ? "次のステージへ進みます…" : "今回の記録をまとめています…";
   Sound.call();
   if (!isNational) {
