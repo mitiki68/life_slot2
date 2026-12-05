@@ -49,7 +49,7 @@
 .slot-shell[data-edge="2"]{animation:frameBlue .5s ease-out 2}
 .slot-shell[data-edge="3"]{animation:frameGreen .5s ease-out 2}
 .slot-shell[data-edge="4"]{animation:edge4 .45s ease-out 3}
-.slot-shell[data-edge="5"]{animation:edge5 .45s ease-out 3}
+.slot-shell[data-edge="5"]{animation:edge5 .45s ease-out 3}.slot-shell[data-edge="6"]{animation:edgeRainbow .45s ease-out 4}
 .slot-top{display:flex;align-items:center;justify-content:space-between;margin:0 1px 4px;color:#bcd2c7;font-size:9px;font-weight:800;letter-spacing:.15em}
 .slot-top span:last-child{color:#edd58b;font-size:9px;letter-spacing:.04em}
 .marquee{height:30px;display:grid;place-items:center;overflow:hidden;position:relative;margin-bottom:7px;border-bottom:1px solid #dfca8d44}
@@ -163,7 +163,7 @@
 @keyframes rushBorder{50%{box-shadow:0 0 45px #f4df91a1,inset 0 0 42px #fff3}}
 @keyframes rushText{to{transform:scale(1.08);filter:brightness(1.4)}}
 @keyframes edge4{50%{box-shadow:inset 0 0 0 2px #ff6879,inset 0 0 38px #ff687988}}
-@keyframes edge5{50%{box-shadow:inset 0 0 0 3px #ffe07a,inset 0 0 48px #ffc93caa}}
+@keyframes edge5{50%{box-shadow:inset 0 0 0 3px #ffe07a,inset 0 0 48px #ffc93caa}}@keyframes edgeRainbow{0%,100%{border-color:#d9c987;box-shadow:0 0 0 transparent,inset 0 0 0 transparent}30%{border-color:#63e6c4;box-shadow:0 0 30px 5px #47e0d2cc,inset 0 0 30px #47e0d255}65%{border-color:#d477ff;box-shadow:0 0 34px 6px #cf65ffcc,inset 0 0 32px #cf65ff66}}
 @keyframes frameBlue{50%{border-color:#55bde4;box-shadow:0 0 30px 4px #39aaffcc,inset 0 0 28px #39aaff55}}
 @keyframes frameGreen{50%{border-color:#55d394;box-shadow:0 0 30px 4px #2fdc80cc,inset 0 0 28px #2fdc8055}}
 @keyframes edgeGlow{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
