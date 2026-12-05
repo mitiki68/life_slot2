@@ -555,6 +555,8 @@ return { createFx, RAINBOW, GOLDS };
 
 
 
+
+
 const $ = id => document.getElementById(id);
 const fx = createFx($("fx"));
 const names = ["知力", "体力", "お金", "酒癖", "性欲"];
@@ -720,7 +722,6 @@ function renderStats(rebuild = true) {
   $("rushBadge").hidden = S.rushTurns <= 0;
   $("slotShell").classList.toggle("rush", S.rushTurns > 0);
   $("app").dataset.rush = S.rushTurns > 0 ? "1" : "0";
-  $("totalGain").textContent = `+${S.lastGain || 0}`;
   if (!$("rail").children.length) buildRail();
   paintRail();
   if (rebuild) $("reels").innerHTML = names.map((name, i) => {
