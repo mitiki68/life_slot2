@@ -553,6 +553,9 @@ return { createFx, RAINBOW, GOLDS };
 
 const $ = id => document.getElementById(id);
 const fx = createFx($("fx"));
+
+const $ = id => document.getElementById(id);
+const fx = createFx($("fx"));
 const names = ["知力", "体力", "お金", "酒癖", "性欲"];
 const icons = ["✧", "✚", "◇", "◌", "♡"];
 const risk = new Set([3, 4]);
@@ -560,7 +563,6 @@ const subjects = ["物理・化学・生物", "衛生", "薬理", "薬剤", "病
 const subjectOffset = [0, .018, -.012, .012, 0, .01, .025];
 const ranges = [[0, 0], [1, 2], [3, 4], [5, 6], [7, 9], [10, 13], [15, 20]];
 const weights = [10, 42, 28, 13, 5, 1.7, .3];
-const grades = ["灰", "白", "青", "緑", "赤", "金", "虹"];
 const gradeColors = ["#91a5a1", "#ecf5e9", "#9ad9ff", "#8af0ce", "#ff9eac", "#ffe083", "#ffffff"];
 const firstNames = ["凛", "陽菜", "結衣", "美月", "葵", "湊", "悠真", "蓮", "千夏", "蒼", "ひかり", "航"];
 let S = null, busy = false, toastTimer = 0, examRun = null;
@@ -588,11 +590,11 @@ function paintRail() {
 function setMarquee(text, mode = "info") { const el = $("marquee"); el.dataset.mode = ""; void el.offsetWidth; el.dataset.mode = mode; $("turnMessage").textContent = text; }
 function paintReel(i, animate = false) {
   const reel = $("reels").children[i], value = Math.round(S.stats[i]), tier = statTier(value, i);
-  const grade = reel.querySelector(".grade"), stat = reel.querySelector(".val"), gauge = reel.querySelector(".gauge i");
-  const changed = grade.textContent && grade.textContent !== grades[tier];
-  grade.textContent = grades[tier]; grade.style.color = gradeColors[tier]; grade.style.textShadow = `0 0 12px ${gradeColors[tier]}66`;
+  const stat = reel.querySelector(".val"), gauge = reel.querySelector(".gauge i");
+  const changed = reel.dataset.tier != null && reel.dataset.tier !== String(tier);
+  reel.dataset.tier = tier;
   stat.textContent = value; gauge.style.width = `${clamp(value, 0, 100)}%`; gauge.style.background = gradeColors[tier];
-  if (animate) { retrigger(stat, "bump"); if (changed) retrigger(grade, "pop"); }
+  if (animate) retrigger(stat, "bump");
   return changed;
 }
 function pop(x, y, tier) {
@@ -652,8 +654,8 @@ function stopReel(i, tier, gain, quiet = false) {
 }
 async function reviveSeq(i, gain) {
   const win = $("reels").children[i].querySelector(".win");
-  await wait(620); win.classList.add("dying"); Sound.yokoku(3); await wait(650);
-  Sound.cut(); retrigger($("ovCrt"), "on"); await wait(1500);
+  await wait(520); win.classList.add("dying"); Sound.yokoku(3); await wait(560);
+  Sound.cut(); retrigger($("ovCrt"), "on"); await wait(1350);
   $("ovCrt").classList.remove("on"); win.classList.remove("dying");
   flash("rainbow", true); Sound.boom(6); shake("xl"); edge(6); glow("fx-rainbow", 4300);
   win.querySelector(".strip").innerHTML = randomCell() + cellHTML(6, gain, true) + randomCell(); win.dataset.t = 6; retrigger(win, "land");
@@ -663,7 +665,7 @@ async function reviveSeq(i, gain) {
   fx.burst(c.x, c.y, { n: 60, colors: ["#fff", "#fff7c9"], speed: 1500, life: .7, size: 3, gravity: 0 });
   fx.burst(c.x, c.y, { n: 40, colors: RAINBOW, speed: 420, life: 1.4, kind: "star", size: 12, gravity: 140 });
   fx.ring(c.x, c.y, "#fff", 520, 22); setTimeout(() => fx.ring(c.x, c.y, RAINBOW[0], 420, 16), 110); setTimeout(() => fx.ring(c.x, c.y, RAINBOW[1], 320, 12), 230);
-  fx.rain(RAINBOW, 150); word("大逆転", `${names[i]} +${gain}`, 6, true); await wait(2450);
+  fx.rain(RAINBOW, 150); word("大逆転", `${names[i]} +${gain}`, 6, true); await wait(2300);
 }
 function statChance() {
   const [k, b, m, d, s] = S.stats;
@@ -675,9 +677,9 @@ function researchChance() {
 }
 function careerChance() {
   const [k, b, m, d, s] = S.stats;
-  // National exam passers are a selected group; about 14% conditional entry
-  // puts total assistant-route entries near 5% of all starts after earlier gates.
-  return clamp(.14 + (k - 45) * .0008 + (b - 35) * .00025 + (m - 35) * .0003 - (d - 8) * .0002 - (s - 8) * .0002, .08, .20);
+  // National exam passers are a selected group; about 6% conditional entry
+  // keeps total assistant-route entries near 5% after the easier earlier gates.
+  return clamp(.06 + (k - 45) * .0008 + (b - 35) * .00025 + (m - 35) * .0003 - (d - 8) * .0002 - (s - 8) * .0002, .025, .12);
 }
 function promotionChance(stage) {
   const [k, b, m, d, s] = S.stats;
@@ -715,8 +717,8 @@ function renderStats(rebuild = true) {
     const tier = S.lastTiers?.[i] ?? 1, gain = S.lastTiers ? (S.lastGains?.[i] ?? 0) : -1, valueTier = statTier(S.stats[i], i);
     const apt = i === S.good ? "得意" : i === S.bad ? "苦手" : risk.has(i) ? "RISK" : "GROW";
     const marks = tier >= 5 ? ` ${tier === 6 ? "rainbow" : "gold"}` : "";
-    return `<div class="reel${risk.has(i) ? " risk" : ""}${i === S.good ? " aptitude-good" : ""}${i === S.bad ? " aptitude-bad" : ""}${marks}" data-reel="${i}">
-      <div class="rhead"><span class="rname">${icons[i]} ${name}</span><span class="pl-main"><b class="grade" style="color:${gradeColors[valueTier]}">${grades[valueTier]}</b><strong class="val">${Math.round(S.stats[i])}</strong></span></div>
+    return `<div class="reel${risk.has(i) ? " risk" : ""}${i === S.good ? " aptitude-good" : ""}${i === S.bad ? " aptitude-bad" : ""}${marks}" data-reel="${i}" data-tier="${valueTier}">
+      <div class="rhead"><span class="rname">${icons[i]} ${name}</span><span class="pl-main"><strong class="val">${Math.round(S.stats[i])}</strong></span></div>
       <div class="win" data-t="${tier}"><div class="strip">${randomCell()}${cellHTML(tier, gain, true)}${randomCell()}</div><i class="win-ring"></i></div>
       <div class="gauge"><i style="width:${clamp(S.stats[i], 0, 100)}%;background:${gradeColors[valueTier]}"></i></div><div class="rfoot"><span class="aptitude">${apt}</span><span>${risk.has(i) ? "RISK" : "GROW"}</span></div>
     </div>`;
@@ -774,20 +776,19 @@ async function spin() {
   const shown = tiers.slice(); if (revive >= 0) shown[revive] = 0;
   if (rushJustStarted) {
     $("slotShell").classList.add("rush"); $("rushBadge").hidden = false; $("app").dataset.rush = "1"; setMarquee("成長期RUSH突入！ 金と虹の確率が上昇", "rush");
-    word("成長期\nRUSH", "金と虹が出やすくなる", 6, true); flash("rainbow"); shake(true); fx.rain(RAINBOW, 120); await wait(1850);
+    word("成長期\nRUSH", "金と虹が出やすくなる", 6, true); flash("rainbow"); shake(true); fx.rain(RAINBOW, 120); await wait(1700);
   } else if (rushThisSpin) {
-    setMarquee("成長期RUSH 継続中", "rush"); word("継続", "成長ボーナス継続", 6); flash("rainbow"); Sound.rushKeep(); await wait(1150);
+    setMarquee("成長期RUSH 継続中", "rush"); word("継続", "成長ボーナス継続", 6); flash("rainbow"); Sound.rushKeep(); await wait(1000);
   } else setMarquee(`${currentTerm()}の成長`, "info");
   for (let i = 0; i < names.length; i++) startSpin(i);
   Sound.spinStart(false);
-  await wait(930);
   if (freeze) {
     Sound.cut(); $("ovBlack").classList.add("on");
     document.querySelectorAll(".win.spinning .strip").forEach(strip => { strip.style.animationPlayState = "paused"; });
-    await wait(1800); $("ovBlack").classList.remove("on");
+    await wait(1700); $("ovBlack").classList.remove("on");
     flash("rainbow", true); Sound.boom(6); word("全能力覚醒", "5つの能力が一斉に成長", 6, true); shake("xl"); glow("fx-rainbow", 4500); fx.rain(RAINBOW, 170);
     for (let i = 0; i < names.length; i++) stopReel(i, 6, gains[i], true);
-    await wait(2550);
+    await wait(2400);
   } else {
     let hint = bestTier >= 6 ? 6 : bestTier === 5 ? (Math.random() < .72 ? 5 : 4) : bestTier === 4 ? 3 : (Math.random() < .13 ? 2 : 0);
     if (hint) {
@@ -795,33 +796,33 @@ async function spin() {
       if (hint >= 2) $("slotShell").dataset.edge = hint;
       if (hint === 6) glow("fx-rainbow", 3000);
       const showCut = hint === 6 || (hint === 5 && Math.random() < .72) || (hint === 4 && Math.random() < .42);
-      if (showCut) { cutIn(hint); await wait(hint >= 5 ? 1450 : 1250); }
-      else await wait(hint >= 4 ? 760 : 420);
+      if (showCut) { cutIn(hint); await wait(1050); }
+      else await wait(hint >= 4 ? 520 : 260);
     }
-    await wait(580);
+    await wait(420);
     const order = [...names.keys()].filter(i => shown[i] < 5).concat([...names.keys()].filter(i => shown[i] >= 5));
     for (const i of order) {
       const tier = shown[i];
       if (tier >= 5) {
         Sound.spinStop(); const win = $("reels").children[i].querySelector(".win"); win.classList.add("slow", "reach");
-        Sound.reachStart(tier === 6); await wait(tier === 6 ? 1900 : 1550); Sound.reachStop();
+        Sound.reachStart(tier === 6); await wait(tier === 6 ? 1250 : 950); Sound.reachStop();
       }
       stopReel(i, tier, i === revive ? 0 : gains[i]);
-      if (tier === 6) { word("覚醒", `${names[i]} +${gains[i]}`, 6); await wait(1680); }
-      else if (tier === 5) await wait(940);
-      else await wait(tier === 4 ? 180 : 90);
+      if (tier === 6) { word("覚醒", `${names[i]} +${gains[i]}`, 6); await wait(1500); }
+      else if (tier === 5) await wait(700);
+      else await wait(tier === 4 ? 230 : 135);
     }
     Sound.spinStop(); Sound.reachStop();
     if (revive >= 0) await reviveSeq(revive, gains[revive]);
     else if (tiers.every(t => t >= 4)) {
-      word("全開花", "すべての能力が大きく伸びた", 5, true); flash("gold"); shake(true); glow("fx-gold", 3200); fx.rain(GOLDS, 130); Sound.gold(); await wait(1950);
+      word("全開花", "すべての能力が大きく伸びた", 5, true); flash("gold"); shake(true); glow("fx-gold", 3000); fx.rain(GOLDS, 120); Sound.gold(); await wait(1600);
     }
   }
   if (bestTier === 6) { Sound.rainbow(); emblemBurst(); }
   else if (bestTier === 5) { Sound.gold(); const c = at($("slotShell")); fx.ring(c.x, c.y, "#ffe394", 270, 15); }
   if (rushThisSpin) {
     S.rushTurns = Math.max(0, S.rushTurns - 1);
-    if (S.rushTurns === 0) { Sound.rushEnd(); $("slotShell").classList.remove("rush"); setMarquee("成長期RUSH終了", "info"); await wait(750); }
+    if (S.rushTurns === 0) { Sound.rushEnd(); $("slotShell").classList.remove("rush"); setMarquee("成長期RUSH終了", "info"); await wait(500); }
   }
   S.spins++;
   S.gpa3Threshold = rand(72, 98);
@@ -829,7 +830,7 @@ async function spin() {
   const sum = gains.reduce((a, b) => a + b, 0);
   S.lastGain = sum; S.lastTiers = tiers; S.lastGains = gains; S.history.push({ tier: bestTier, rush: rushThisSpin });
   setMarquee(bestTier === 6 ? "虹の大当たり！ 薬学人生が大きく動いた。" : bestTier === 5 ? "金の大当たり！ 大きな成長を獲得。" : `今期の成長 +${sum}。次の目標へ。`, bestTier >= 5 ? "rush" : "info");
-  Sound.step(bestTier); renderStats(false); await wait(bestTier >= 5 ? 1150 : 1900);
+  Sound.step(bestTier); renderStats(false); await wait(420);
   const gate = checkGate();
   if (gate) { busy = false; startGate(gate); return; }
   if (S.career && S.spins > 12) { await socialPromotion(); if (S.finished) { busy = false; return; } }
@@ -843,7 +844,11 @@ function chanceForSubject(i) {
   const bodyShift = i === 6 ? .0025 * b : .0011 * b;
   const moneyShift = [0, 3, 5].includes(i) ? .0018 * m : .001 * m;
   const labShift = S.lab === "white" ? .025 : 0;
-  return clamp(.40 + .0042 * k + bodyShift + moneyShift + riskShift + subjectOffset[i] + labShift, .15, .97);
+  return clamp(.60 + .0042 * k + bodyShift + moneyShift + riskShift + subjectOffset[i] + labShift, .15, .97);
+}
+function effectivePassChance(i) {
+  const p = chanceForSubject(i);
+  return p + (1 - p) * .09;
 }
 function startGate(gate) {
   examRun = { gate, index: 0, results: [] };
@@ -868,7 +873,7 @@ function showExam() {
   $("examGate").textContent = gateLabel(examRun.gate);
   $("examIndex").textContent = `${String(i + 1).padStart(2, "0")} / 07`;
   $("examSubject").textContent = subjects[i];
-  $("examChance").textContent = `${Math.round(chanceForSubject(i) * 100)}%`;
+  $("examChance").textContent = `${Math.round(effectivePassChance(i) * 100)}%`;
   $("examOutcome").textContent = "";
   $("examHint").textContent = "能力と運が、今日の結果を決める。";
   $("examAutoStatus").textContent = "採点しています…";
