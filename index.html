@@ -552,6 +552,7 @@ return { createFx, RAINBOW, GOLDS };
 })();
 
 
+
 const $ = id => document.getElementById(id);
 const fx = createFx($("fx"));
 const names = ["知力", "体力", "お金", "酒癖", "性欲"];
@@ -644,7 +645,7 @@ function stopReel(i, tier, gain, quiet = false) {
   if (up) setTimeout(() => Sound.gradeUp(i), quiet ? 300 : 120);
   const c = at(win);
   if (quiet) { fx.burst(c.x, c.y, { n: 48, colors: RAINBOW, speed: 560, life: 1.1, size: 3.5 }); if (i === 0) { const m = at($("slotShell")); fx.ring(m.x, m.y, "#fff", 390, 16); } return; }
-  if (up) { const g = at(reel.querySelector(".grade")); fx.burst(g.x, g.y, { n: 12, colors: [gradeColors[statTier(S.stats[i], i)], "#fff"], speed: 200, life: .55, gravity: 200, kind: "star", size: 5 }); }
+  if (up) { const g = at(reel.querySelector(".val")); fx.burst(g.x, g.y, { n: 12, colors: [gradeColors[statTier(S.stats[i], i)], "#fff"], speed: 200, life: .55, gravity: 200, kind: "star", size: 5 }); }
   if (tier === 3) fx.burst(c.x, c.y, { n: 12, colors: ["#27e07c", "#b9ffd9"], speed: 220, life: .5 });
   if (tier === 4) { fx.burst(c.x, c.y, { n: 30, colors: ["#ff6b78", "#ffc5bf", "#fff"], speed: 420, life: .7 }); fx.ring(c.x, c.y, "#ff6b78", 120, 8); shake(); }
   if (tier === 5) { fx.burst(c.x, c.y, { n: 80, colors: GOLDS, speed: 620, life: 1, size: 3.6 }); fx.burst(c.x, c.y, { n: 16, colors: GOLDS, speed: 300, life: .9, kind: "star", size: 9, gravity: 200 }); fx.ring(c.x, c.y, "#ffc93c", 220, 12); flash("gold"); shake(); glow("fx-gold", 2400); }
