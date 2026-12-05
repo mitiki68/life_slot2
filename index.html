@@ -557,6 +557,7 @@ return { createFx, RAINBOW, GOLDS };
 
 
 
+
 const $ = id => document.getElementById(id);
 const fx = createFx($("fx"));
 const names = ["知力", "体力", "お金", "酒癖", "性欲"];
@@ -697,7 +698,7 @@ function experience() { return Math.round(S.stats.reduce((sum, value) => sum + v
 function progressRating() { return S.stats[0] + S.stats[1] + S.stats[2] - S.stats[3] - S.stats[4]; }
 function gpa() {
   // 30段階(1.0〜4.0)。内部評価35を平均点としてGPA 2.0付近が最頻になる。
-  const center = clamp(2 + (progressRating() - 35) / 55, 1.05, 3.55);
+  const center = clamp(2 + (progressRating() - 35) / 70, 1.05, 3.15);
   const grades = Array.from({ length: 30 }, (_, i) => 1 + 3 * i / 29);
   const weights = grades.map(value => Math.exp(-0.5 * ((value - center) / .34) ** 2));
   let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
