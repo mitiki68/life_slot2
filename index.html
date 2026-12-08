@@ -228,6 +228,18 @@
   .console{margin-top:2px}.spin-button.spin{min-height:45px}
   .legend{display:none}
 }
+
+/* Fill iPhone portrait space by letting the slot cabinet use the available height. */
+@media(max-width:600px) and (min-height:700px){
+  .app{display:flex;flex-direction:column;height:100dvh;min-height:100dvh}
+  .topbar{flex:0 0 auto}
+  #gameScreen.game-screen{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #gameScreen .slot-shell{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #gameScreen .reels{flex:1 1 auto;min-height:0;grid-template-rows:repeat(2,minmax(clamp(70px,10dvh,94px),1fr))}
+  #gameScreen .reel{height:auto;min-height:0}
+  #gameScreen .console{margin-top:auto;padding-top:clamp(8px,2dvh,18px)}
+  #gameScreen .legend{margin-top:clamp(5px,1.2dvh,11px)}
+}
 </style>
 
 </head>
@@ -876,11 +888,20 @@ async function spin() {
     for (let i = 0; i < names.length; i++) stopReel(i, 6, gains[i], true);
     await wait(2400);
   } else {
-      let hint = bestTier >= 6 ? 6 : bestTier === 5 ? (Math.random() < .72 ? 5 : 4) : bestTier === 4 ? 3 : (Math.random() < .13 ? 2 : 0);
+    // 元ゲームの予告抽選。表示上の最高役(bestShown)ごとに予告段階を決める。
+    const bestShown = Math.max(...shown);
+    const noticeRoll = Math.random();
+    let hint = 0;
+    if (bestShown === 6) hint = 6;
+    else if (bestShown === 5) hint = noticeRoll < .75 ? 5 : noticeRoll < .88 ? 4 : 0;
+    else if (bestShown === 4) hint = noticeRoll < .50 ? 4 : noticeRoll < .70 ? 3 : 0;
+    else if (bestShown === 3) hint = noticeRoll < .30 ? 3 : noticeRoll < .45 ? 2 : 0;
+    else hint = noticeRoll < .04 ? 4 : noticeRoll < .12 ? 2 : 0;
     if (hint) {
       Sound.yokoku(hint);
       if (hint === 6) glow("fx-rainbow", 3000);
-      const showCut = hint === 6 || (hint === 5 && Math.random() < .72) || (hint === 4 && Math.random() < .42);
+      // Match the current original game cut-in rates: rainbow guaranteed, gold 60%, red 35%.
+      const showCut = hint === 6 || (hint === 5 && Math.random() < .60) || (hint === 4 && Math.random() < .35);
       if (showCut) { cutIn(hint); await wait(1050); }
       else await wait(hint >= 4 ? 520 : 260);
     }
