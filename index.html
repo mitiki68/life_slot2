@@ -229,18 +229,18 @@
   .legend{display:none}
 }
 
-/* Fill iPhone portrait space by letting the slot cabinet use the available height. */
-@media(max-width:600px) and (min-height:700px){
-  .app{display:flex;flex-direction:column;height:100dvh;min-height:100dvh}
+/* iPhone: expand the cabinet into the viewport and keep the control row close to center. */
+@media(max-width:600px){
+  .app{display:flex;flex-direction:column;height:100svh;height:100dvh;min-height:100svh;min-height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:calc(7px + env(safe-area-inset-bottom))}
   .topbar{flex:0 0 auto}
-  #gameScreen.game-screen{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-  #gameScreen .slot-shell{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-  #gameScreen .reels{flex:1 1 auto;min-height:0;grid-template-rows:repeat(2,minmax(clamp(70px,10dvh,94px),1fr))}
+  #gameScreen.game-screen:not([hidden]){flex:1 1 0%;min-height:0;display:flex;flex-direction:column;padding-top:4px;padding-bottom:5px}
+  #gameScreen .student-bar,#gameScreen .semester-row,#gameScreen .rail{flex:0 0 auto}
+  #gameScreen .slot-shell{flex:1 1 0%;min-height:0;display:flex;flex-direction:column;padding:8px 9px 6px}
+  #gameScreen .reels{flex:1 1 0%;min-height:0;grid-template-rows:repeat(2,minmax(68px,1fr))}
   #gameScreen .reel{height:auto;min-height:0}
-  #gameScreen .console{margin-top:auto;padding-top:clamp(8px,2dvh,18px)}
-  #gameScreen .legend{margin-top:clamp(5px,1.2dvh,11px)}
-}
-</style>
+  #gameScreen .console{flex:0 0 auto;margin-top:8px;padding-top:0}
+  #gameScreen .legend{flex:0 0 auto;margin:4px 0 0}
+}</style>
 
 </head>
 <body>
