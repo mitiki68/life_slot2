@@ -265,23 +265,23 @@ async function researchShowcaseSpin(values, reach = false) {
   reels.forEach(reel => { reel.classList.remove("stopped"); reel.classList.add("spinning"); });
   Sound.spinStart(false);
   const animation = setInterval(() => reels.forEach((_, i) => paintResearchNumber(i, rand(1, 7))), 85);
-  await wait(reach ? 760 : 570);
+  await wait(850);
   clearInterval(animation);
   for (let i = 0; i < reels.length; i++) {
     paintResearchNumber(i, values[i]);
     reels[i].classList.remove("spinning"); reels[i].classList.add("stopped");
     Sound.stop(reach && i < 2 ? 4 : 2, i);
-    await wait(reach && i < 2 ? 240 : 155);
     if (reach && i === 1) {
       $("rsCall").hidden = false;
-      $("rsMessage").textContent = "リーチ！";
-      Sound.reachStart(false); await wait(920); Sound.reachStop();
+      Sound.reachStart(false);
     }
+    if (i < reels.length - 1) await wait(500);
+    if (reach && i === 1) Sound.reachStop();
   }
   Sound.spinStop(); Sound.reachStop();
   if (reach) {
+    await wait(650);
     $("rsCall").hidden = true; $("rsMiss").hidden = false;
-    $("rsMessage").textContent = "あと一つが届かない…";
     Sound.lose(); await wait(680); $("rsMiss").hidden = true;
   } else await wait(145);
 }
@@ -298,28 +298,18 @@ async function runResearchSequence() {
     $("rsKicker").textContent = "研究室配属・運命の演出";
     $("rsMessage").textContent = "1〜7の数字が回り出す…";
     for (let i = 0; i < researchSetsBeforeFirstReach.length; i++) {
-      $("rsKicker").textContent = `通常回転 ${i + 1} / 5`;
-      $("rsMessage").textContent = "まだ数字は揃わない…";
       await researchShowcaseSpin(researchSetsBeforeFirstReach[i]);
     }
-    $("rsKicker").textContent = "6回目";
-    $("rsMessage").textContent = "二つの数字が揃うか…";
     await researchShowcaseSpin([4, 4, 1], true);
     for (let i = 0; i < researchSetsAfterFirstReach.length; i++) {
-      $("rsKicker").textContent = `再挑戦 ${i + 1} / 4`;
-      $("rsMessage").textContent = "リールが再び回り出す…";
       await researchShowcaseSpin(researchSetsAfterFirstReach[i]);
     }
-    $("rsKicker").textContent = "金カットイン";
-    $("rsMessage").textContent = "真面目にやってるか？";
     goldCutin.hidden = false; Sound.cutIn(); await wait(1350); goldCutin.hidden = true;
-    $("rsKicker").textContent = "もう一度のリーチ";
-    $("rsMessage").textContent = "二つ揃って、再びリーチ！";
     await researchShowcaseSpin([6, 6, 2], true);
     Sound.cut(); $("rsBlackout").hidden = false; await wait(760);
     $("rsBlackout").hidden = true; revival.hidden = false;
     $("rsStopLabel").hidden = true; bigSlot.classList.add("rolling");
-    $("rsMessage").textContent = "復活！心音が高まる…";
+    shake("xl"); Sound.boom(6);
     Sound.drum(); heartbeat = setInterval(() => Sound.drum(), 680);
     let cursor = 0, delay = 35;
     paintResearchRoulette(cursor);
@@ -331,8 +321,11 @@ async function runResearchSequence() {
     cursor = 2; paintResearchRoulette(cursor);
     bigSlot.classList.remove("rolling"); bigSlot.classList.add("locked");
     $("rsStopLabel").hidden = false; Sound.stop(6, 0); Sound.boom(6);
-    await wait(1000);
-    $("rsVerdict").hidden = false; Sound.word();
+    shake("xl"); await wait(1250);
+    Sound.spinStop(); Sound.reachStop(); Sound.cut();
+    $("rsBlackout").hidden = false; await wait(650);
+    $("rsBlackout").hidden = true; $("rsVerdict").hidden = false;
+    shake("xl"); Sound.boom(6); Sound.word();
     await wait(2600);
   } finally {
     clearInterval(heartbeat); Sound.spinStop(); Sound.reachStop();
