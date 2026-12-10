@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/slot.css">
-  <link rel="stylesheet" href="css/research-sequence.css">
+  <link rel="stylesheet" href="css/research-sequence.css?v=sequence-v3">
 </head>
 <body>
   <main class="app" id="app">
@@ -102,6 +102,8 @@
     <section class="research-sequence" id="researchSequence" hidden aria-live="polite">
       <div class="rs-stars" aria-hidden="true"></div>
       <div class="rs-stage" id="rsStage">
+        <div class="rs-kicker" id="rsKicker" hidden>研究室配属・運命の演出</div>
+        <h2 class="rs-message" id="rsMessage" hidden>数字が回り出す…</h2>
         <div class="rs-reels" id="rsReels" aria-label="写真付き3リール">
           <div class="rs-reel"><div class="rs-photo"><img alt="数字1の絵柄"><b>1</b></div></div>
           <div class="rs-reel"><div class="rs-photo"><img alt="数字2の絵柄"><b>2</b></div></div>
@@ -139,6 +141,6 @@
     </div>
     <div class="toast" id="toast" role="status"></div>
   </main>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=sequence-v3"></script>
 </body>
 </html>
