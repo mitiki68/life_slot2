@@ -265,7 +265,7 @@ async function researchShowcaseSpin(values, reach = false) {
   reels.forEach(reel => { reel.classList.remove("stopped"); reel.classList.add("spinning"); });
   Sound.spinStart(false);
   const animation = setInterval(() => reels.forEach((_, i) => paintResearchNumber(i, rand(1, 7))), 85);
-  await wait(850);
+  await wait(1400);
   clearInterval(animation);
   for (let i = 0; i < reels.length; i++) {
     paintResearchNumber(i, values[i]);
@@ -280,10 +280,10 @@ async function researchShowcaseSpin(values, reach = false) {
   }
   Sound.spinStop(); Sound.reachStop();
   if (reach) {
-    await wait(650);
+    await wait(850);
     $("rsCall").hidden = true; $("rsMiss").hidden = false;
-    Sound.lose(); await wait(680); $("rsMiss").hidden = true;
-  } else await wait(145);
+    Sound.lose(); await wait(900); $("rsMiss").hidden = true;
+  } else await wait(450);
 }
 function paintResearchRoulette(index) {
   $("rsPrev").textContent = researchLabels[(index + researchLabels.length - 1) % researchLabels.length];
@@ -295,8 +295,6 @@ async function runResearchSequence() {
   overlay.hidden = false;
   let heartbeat = 0;
   try {
-    $("rsKicker").textContent = "研究室配属・運命の演出";
-    $("rsMessage").textContent = "1〜7の数字が回り出す…";
     for (let i = 0; i < researchSetsBeforeFirstReach.length; i++) {
       await researchShowcaseSpin(researchSetsBeforeFirstReach[i]);
     }
@@ -304,29 +302,29 @@ async function runResearchSequence() {
     for (let i = 0; i < researchSetsAfterFirstReach.length; i++) {
       await researchShowcaseSpin(researchSetsAfterFirstReach[i]);
     }
-    goldCutin.hidden = false; Sound.cutIn(); await wait(1350); goldCutin.hidden = true;
+    goldCutin.hidden = false; Sound.cutIn(); await wait(1900); goldCutin.hidden = true;
     await researchShowcaseSpin([6, 6, 2], true);
-    Sound.cut(); $("rsBlackout").hidden = false; await wait(760);
+    Sound.cut(); $("rsBlackout").hidden = false; await wait(900);
     $("rsBlackout").hidden = true; revival.hidden = false;
     $("rsStopLabel").hidden = true; bigSlot.classList.add("rolling");
     shake("xl"); Sound.boom(6);
-    Sound.drum(); heartbeat = setInterval(() => Sound.drum(), 680);
-    let cursor = 0, delay = 35;
+    Sound.drum(); heartbeat = setInterval(() => Sound.drum(), 820);
+    let cursor = 0, delay = 85;
     paintResearchRoulette(cursor);
     for (let step = 0; step < 26; step++) {
       cursor = (cursor + 1) % researchLabels.length;
       paintResearchRoulette(cursor); Sound.cupTick();
-      await wait(delay); delay += 9.5;
+      await wait(delay); delay += 12.5;
     }
     cursor = 2; paintResearchRoulette(cursor);
     bigSlot.classList.remove("rolling"); bigSlot.classList.add("locked");
     $("rsStopLabel").hidden = false; Sound.stop(6, 0); Sound.boom(6);
-    shake("xl"); await wait(1250);
+    shake("xl"); await wait(1600);
     Sound.spinStop(); Sound.reachStop(); Sound.cut();
-    $("rsBlackout").hidden = false; await wait(650);
+    $("rsBlackout").hidden = false; await wait(850);
     $("rsBlackout").hidden = true; $("rsVerdict").hidden = false;
     shake("xl"); Sound.boom(6); Sound.word();
-    await wait(2600);
+    await wait(3400);
   } finally {
     clearInterval(heartbeat); Sound.spinStop(); Sound.reachStop();
     overlay.hidden = true; revival.hidden = true; goldCutin.hidden = true;
